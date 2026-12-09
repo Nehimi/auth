@@ -9,15 +9,17 @@ import {
       resetPassword,
       checkAuth} from "../controllers/auth.controller.js";
 import { verifyToken} from "../middleware/verifyToken.js";
+import { loginLimiter, forgotPasswordLimiter, codeLimiter } from "../middleware/rateLimit.js";
+import { signupRules, loginRules, emailRules, codeRules, resetPasswordRules } from "../middleware/validators.js";
 const router = express.Router();
 
-router.post("/signup",signup);
-router.post("/login",login);
+router.post("/signup",signupRules,signup);
+router.post("/login",loginLimiter,loginRules,login);
 router.post("/logout",logout);
-router.post("/verify-email",verifyEmail);
-router.post("/resend-code",resendVerificationCode);
-router.post("/forget-password",forgetPassword);
-router.post("/reset-password/:token",resetPassword);
+router.post("/verify-email",codeLimiter,codeRules,verifyEmail);
+router.post("/resend-code",codeLimiter,emailRules,resendVerificationCode);
+router.post("/forget-password",forgotPasswordLimiter,emailRules,forgetPassword);
+router.post("/reset-password/:token",resetPasswordRules,resetPassword);
 router.get("/check-auth",verifyToken,checkAuth);
 
 

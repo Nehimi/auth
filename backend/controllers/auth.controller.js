@@ -9,12 +9,6 @@ export const signup = async (req, res) => {
     const { name, email, password } = req.body;
     try {
 
-        if (!name || !email || !password) {
-            return res.status(400).json({
-                message: "please fill all fields"
-            });
-        }
-
         const userAlreadyExist = await User.findOne({ email });
         if (userAlreadyExist) {
             return res.status(400).json({
@@ -97,12 +91,6 @@ export const verifyEmail = async (req, res) => {
 export const resendVerificationCode = async (req, res) => {
     const { email } = req.body;
     try {
-        if (!email) {
-            return res.status(400).json({
-                success: false,
-                message: "please provide your email"
-            });
-        }
         const user = await User.findOne({ email });
 
         // Respond the same way whether or not the account exists / needs verifying,
@@ -139,9 +127,10 @@ export const login = async (req, res) => {
         }
         const ispasswordValid = await bcrypt.compare(password, user.password);
         if (!ispasswordValid) {
-            return res.status(400).json({
+            // 401 is the only response the login limiter counts (see rateLimit.js).
+            return res.status(401).json({
                 success: false,
-                message: "invalid password"
+                message: "invalid email or password"
             });
         }
         if (!user.isVerified) {
