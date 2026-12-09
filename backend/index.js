@@ -8,7 +8,7 @@ app.use(cookieParser());//allows us to parse cookies from the request object
 app.use(express.json());//allows us to parse json data from the request body
 
 app.get('/', (req, res) => {
-    res.send('hello this is backend server');
+    res.send('Hello this is backend server');
 });
 // app  means our backend application
 app.use("/api/auth",authRouter);

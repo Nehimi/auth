@@ -17,12 +17,18 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mailtrap": "^4.5.1",
-    "mongoose": "^9.4.1"
+    "mongoose": "^9.4.1",
+    "nodemailer": "^7.0.13"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
   },
-  "keywords": ["node", "express", "auth", "api"],
+  "keywords": [
+    "node",
+    "express",
+    "auth",
+    "api"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module"

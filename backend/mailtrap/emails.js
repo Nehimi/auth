@@ -1,18 +1,18 @@
 import { verificationEmailTemplate, welcomeEmailTemplate, passwordResetEmailTemplate,PASSWORD_RESET_SUCCESSTemplate} from "./emailTemplates.js";
-import { mailtrapClient,sender } from "./mailtrap.config.js";
+import { transporter,sender } from "./mailtrap.config.js";
+
+const from = `${sender.name} <${sender.email}>`;
 
 export const sendVerificationEmail = async (email, verificationToken, name = "User") => {
-    const recipient = [{email}];
     try{
-        const response = await mailtrapClient.send({
-            from:sender,
-            to:recipient,
-            subject:"Verify your email",
-            html:verificationEmailTemplate(name, verificationToken),
-            category:"email verification",    
-        });    
-        
-        console.log("Verification email sent successfully",response);
+        const response = await transporter.sendMail({
+            from,
+            to: email,
+            subject: "Verify your email",
+            html: verificationEmailTemplate(name, verificationToken),
+        });
+
+        console.log("Verification email sent successfully",response.messageId);
     }
     catch(err){
         console.log(err);
@@ -21,16 +21,14 @@ export const sendVerificationEmail = async (email, verificationToken, name = "Us
 }
 
 export const sendWelcomeEmail = async (email, name) => {
-    const recipient = [{email}];
     try {
-        const response = await mailtrapClient.send({
-            from: sender,
-            to: recipient,
+        const response = await transporter.sendMail({
+            from,
+            to: email,
             subject: "Welcome to Liddo notes",
-            html: welcomeEmailTemplate(name),
-            category: "welcome email"
+            html: welcomeEmailTemplate(name)
         });
-        console.log("Welcome email sent successfully", response);
+        console.log("Welcome email sent successfully", response.messageId);
     }
     catch(err) {
         console.log(err);
@@ -38,17 +36,15 @@ export const sendWelcomeEmail = async (email, name) => {
     }
 }
 export const sendPasswordResetEmail = async (email, name, resetURL)=>{
-    const recipient = [{email}];
     try{
-        const response = await mailtrapClient.send({
-            from:sender,
-            to:recipient,
-            subject:"Reset your password",
-            html:passwordResetEmailTemplate(name, resetURL),
-            category:"password reset",
-        });    
-        
-        console.log("Password reset email sent successfully",response);
+        const response = await transporter.sendMail({
+            from,
+            to: email,
+            subject: "Reset your password",
+            html: passwordResetEmailTemplate(name, resetURL),
+        });
+
+        console.log("Password reset email sent successfully",response.messageId);
     }
     catch(err){
         console.log(err);
@@ -56,17 +52,15 @@ export const sendPasswordResetEmail = async (email, name, resetURL)=>{
     }
 }
 export const sendSuccessEmail = async (email, name, message)=>{
-    const recipient = [{email}];
     try{
-        const response = await mailtrapClient.send({
-            from:sender,
-            to:recipient,
-            subject:"Success",
-            html:PASSWORD_RESET_SUCCESSTemplate(name, message),
-            category:"success",
-        });    
-        
-        console.log("Success email sent successfully",response);
+        const response = await transporter.sendMail({
+            from,
+            to: email,
+            subject: "Success",
+            html: PASSWORD_RESET_SUCCESSTemplate(name, message),
+        });
+
+        console.log("Success email sent successfully",response.messageId);
     }
     catch(err){
         console.log(err);
