@@ -90,7 +90,10 @@ const LoginPage = () => {
           </motion.button>
         </form>
 
-        <div className='mt-4 text-center'>
+        <div className='mt-4 flex flex-col gap-2 text-center'>
+          <Link to='/forgot-password' className='text-sm text-green-400 hover:underline'>
+            Forgot password?
+          </Link>
           <Link to='/signup' className='text-sm text-green-400 hover:underline'>
             Don&apos;t have an account? Sign up
           </Link>

@@ -1,268 +1,180 @@
-// Reusable styles for consistency
-const STYLES = {
-  body: `
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  `,
-  container: `
-    max-width: 500px;
-    width: 90%;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    margin: 20px;
-  `,
-  header: `
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 40px 30px;
-    text-align: center;
-  `,
-  icon: `
-    width: 60px;
-    height: 60px;
-    background: white;
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #667eea;
-    font-weight: bold;
-  `,
-  title: `
-    color: white;
-    margin: 0;
-    font-size: 28px;
-    font-weight: 700;
-  `,
-  subtitle: `
-    color: rgba(255, 255, 255, 0.9);
-    margin: 10px 0 0;
-    font-size: 16px;
-  `,
-  content: `
-    padding: 40px 30px;
-  `,
-  paragraph: `
-    color: #4a5568;
-    font-size: 16px;
-    line-height: 1.6;
-    margin: 0 0 30px;
-  `,
-  alert: `
-    background: #fef5e7;
-    border-left: 4px solid #f39c12;
-    padding: 15px;
-    border-radius: 8px;
-    margin: 30px 0;
-  `,
-  alertText: `
-    color: #856404;
-    margin: 0;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-  `,
-  notice: `
-    background: #f8f9fa;
-    border-radius: 10px;
-    padding: 20px;
-    margin: 30px 0;
-  `,
-  noticeText: `
-    color: #6c757d;
-    font-size: 14px;
-    margin: 0;
-    line-height: 1.5;
-  `,
-  footer: `
-    background: #f8f9fa;
-    padding: 30px;
-    text-align: center;
-    border-top: 1px solid #e9ecef;
-  `
+// Email-client-safe templates: table layout + inline styles only.
+// Avoid flexbox, grid, 100vh and gradients (Gmail/Outlook strip them).
+const FONT =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const MONO = "'Courier New', Courier, monospace";
+
+const BRAND = {
+  name: "Liddo Notes",
+  primary: "#059669",
+  dark: "#0f172a",
+  text: "#334155",
+  muted: "#64748b",
+  border: "#e2e8f0",
+  bg: "#f1f5f9",
+  panel: "#f8fafc",
+  link: "#047857",
 };
 
-// Reusable components
-const createHeader = (icon, title, subtitle) => `
-  <div style="${STYLES.header}">
-    <div style="${STYLES.icon}">${icon}</div>
-    <h1 style="${STYLES.title}">${title}</h1>
-    <p style="${STYLES.subtitle}">${subtitle}</p>
-  </div>
+const paragraph = (html) =>
+  `<p style="margin:0 0 18px;color:${BRAND.text};font-size:16px;line-height:1.6;font-family:${FONT};">${html}</p>`;
+
+const createHeader = (emoji, title, subtitle) => `
+  <tr>
+    <td bgcolor="${BRAND.primary}" style="background-color:${BRAND.primary};padding:36px 32px;text-align:center;">
+      <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
+        <tr>
+          <td width="64" height="64" align="center" valign="middle" bgcolor="#ffffff" style="width:64px;height:64px;border-radius:50%;font-size:28px;line-height:64px;text-align:center;">${emoji}</td>
+        </tr>
+      </table>
+      <h1 style="margin:16px 0 0;color:#ffffff;font-size:24px;font-weight:700;font-family:${FONT};">${title}</h1>
+      <p style="margin:8px 0 0;color:#d1fae5;font-size:15px;font-family:${FONT};">${subtitle}</p>
+    </td>
+  </tr>
 `;
 
-const createVerificationCode = (code) => `
-  <div style="
-    background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
-    border: 2px dashed #cbd5e0;
-    border-radius: 15px;
-    padding: 30px;
-    text-align: center;
-    margin: 30px 0;
-  ">
-    <p style="
-      color: #718096;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 0 0 15px;
-      font-weight: 600;
-    ">Verification Code</p>
-    <div style="
-      font-size: 36px;
-      font-weight: 700;
-      letter-spacing: 8px;
-      color: #2d3748;
-      font-family: 'Courier New', monospace;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    ">${code}</div>
-  </div>
+const createBody = (inner) => `
+  <tr>
+    <td style="padding:32px;font-family:${FONT};">
+      ${inner}
+    </td>
+  </tr>
 `;
 
-const createAlert = (message, icon = '') => `
-  <div style="${STYLES.alert}">
-    <p style="${STYLES.alertText}">
-      <span style="margin-right: 8px;">${icon}</span>
-      ${message}
-    </p>
-  </div>
+const createCodeBlock = (code) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;">
+    <tr>
+      <td align="center" style="background-color:${BRAND.panel};border:2px dashed ${BRAND.border};border-radius:12px;padding:24px;">
+        <p style="margin:0 0 12px;color:${BRAND.muted};font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-family:${FONT};">Verification Code</p>
+        <div style="display:inline-block;background-color:#ffffff;border-radius:10px;padding:16px 20px;font-family:${MONO};font-size:32px;font-weight:700;letter-spacing:8px;color:${BRAND.dark};">${code}</div>
+      </td>
+    </tr>
+  </table>
 `;
 
-const createSecurityNotice = (message) => `
-  <div style="${STYLES.notice}">
-    <p style="${STYLES.noticeText}">
-      <strong style="color: #495057;"> Security Tip:</strong><br>
-      ${message}
-    </p>
-  </div>
+const createButton = (href, label) => `
+  <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:8px auto 24px;">
+    <tr>
+      <td align="center" bgcolor="${BRAND.primary}" style="background-color:${BRAND.primary};border-radius:24px;">
+        <a href="${href}" style="display:inline-block;padding:14px 32px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;font-family:${FONT};">${label}</a>
+      </td>
+    </tr>
+  </table>
+`;
+
+const createAlert = (message) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
+    <tr>
+      <td style="background-color:#fffbeb;border-left:4px solid #f59e0b;border-radius:8px;padding:14px 16px;">
+        <p style="margin:0;color:#92400e;font-size:14px;line-height:1.5;font-family:${FONT};">${message}</p>
+      </td>
+    </tr>
+  </table>
+`;
+
+const createNotice = (message) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;">
+    <tr>
+      <td style="background-color:${BRAND.panel};border-radius:10px;padding:16px;">
+        <p style="margin:0;color:${BRAND.muted};font-size:14px;line-height:1.5;font-family:${FONT};"><strong style="color:${BRAND.text};">Security tip:</strong> ${message}</p>
+      </td>
+    </tr>
+  </table>
 `;
 
 const createFooter = () => `
-  <div style="${STYLES.footer}">
-    <p style="color: #6c757d; margin: 0 0 10px; font-size: 14px;">Best regards,</p>
-    <p style="color: #2d3748; margin: 0; font-size: 16px; font-weight: 600;">The Team</p>
-    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e9ecef;">
-      <p style="color: #adb5bd; font-size: 12px; margin: 0;"> 2026 Liddo notes. All rights reserved.</p>
-    </div>
-  </div>
+  <tr>
+    <td style="background-color:${BRAND.panel};border-top:1px solid ${BRAND.border};padding:28px 32px;text-align:center;font-family:${FONT};">
+      <p style="margin:0 0 6px;color:${BRAND.muted};font-size:14px;">Best regards,</p>
+      <p style="margin:0 0 18px;color:${BRAND.dark};font-size:15px;font-weight:600;">The ${BRAND.name} Team</p>
+      <p style="margin:0;color:#94a3b8;font-size:12px;">&copy; 2026 ${BRAND.name}. All rights reserved.</p>
+    </td>
+  </tr>
 `;
 
-const createEmailWrapper = (content) => `
+const createEmailWrapper = (title, content) => `
   <!DOCTYPE html>
-  <html>
+  <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Email Verification</title>
+    <meta name="color-scheme" content="light">
+    <title>${title}</title>
   </head>
-  <body style="${STYLES.body}">
-    <div style="${STYLES.container}">
-      ${content}
-    </div>
+  <body style="margin:0;padding:0;background-color:${BRAND.bg};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${BRAND.bg};padding:28px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;">
+            ${content}
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
   </html>
 `;
 
 export const verificationEmailTemplate = (name, code) => {
   const content = `
-    ${createHeader('?', 'Welcome aboard!', 'Just one more step to get started')}
-    
-    <div style="${STYLES.content}">
-      <p style="${STYLES.paragraph}">Hi <strong style="color: #2d3748;">${name}</strong>,</p>
-      
-      <p style="${STYLES.paragraph}">Thank you for signing up! Please use the verification code below to complete your registration:</p>
-      
-      ${createVerificationCode(code)}
-      
-      ${createAlert('This code will expire in <strong>10 minutes</strong> for security reasons.', '')}
-      
-      ${createSecurityNotice('If you didn\'t request this verification, please ignore this email. Your account remains secure.')}
-    </div>
-    
+    ${createHeader("🔐", "Verify your email", "Just one more step to get started")}
+    ${createBody(`
+      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
+      ${paragraph("Thanks for signing up! Enter the verification code below to confirm your email address:")}
+      ${createCodeBlock(code)}
+      ${createAlert("This code will expire in <strong>10 minutes</strong> for security reasons.")}
+      ${createNotice("If you didn't request this verification, you can safely ignore this email.")}
+    `)}
     ${createFooter()}
   `;
-  
-  return createEmailWrapper(content);
+
+  return createEmailWrapper("Verify your email", content);
 };
 
 export const welcomeEmailTemplate = (name) => {
   const content = `
-    ${createHeader('', 'Welcome! ' + name, 'Your account has been successfully verified')}
-    
-    <div style="${STYLES.content}">
-      <p style="${STYLES.paragraph}">Thank you for joining Liddo notes! Your email has been verified and you're all set to start using our platform.</p>
-      
-      <div style="text-align: center; margin: 30px 0;">
-        <a href="http://localhost:3000/login" style="
-          display: inline-block;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          padding: 15px 30px;
-          text-decoration: none;
-          border-radius: 25px;
-          font-weight: bold;
-          box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
-          transition: all 0.3s ease;
-        ">Get Started</a>
-      </div>
-    </div>
-    
+    ${createHeader("🎉", `Welcome, ${name}!`, "Your account has been verified")}
+    ${createBody(`
+      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
+      ${paragraph(`Your email is verified and your ${BRAND.name} account is ready to use. We're glad to have you on board!`)}
+      ${createButton("http://localhost:3000/login", "Get Started")}
+      ${createNotice("You can log in anytime with your email and password.")}
+    `)}
     ${createFooter()}
   `;
-  
-  return createEmailWrapper(content);
+
+  return createEmailWrapper(`Welcome, ${name}!`, content);
 };
 
 export const passwordResetEmailTemplate = (name, resetURL) => {
   const content = `
-    ${createHeader('?', 'Password Reset Requested', 'Follow the steps below to reset your password')}
-    
-    <div style="${STYLES.content}">
-      <p style="${STYLES.paragraph}">Hi <strong style="color: #2d3748;">${name}</strong>,</p>
-      
-      <p style="${STYLES.paragraph}">We received a request to reset your password. Please follow the steps below to complete the process:</p>
-      
-      <p>${resetURL}
-      </p>  
-      ${createVerificationCode(resetURL)} 
-      
-      ${createAlert('This code will expire in <strong>10 minutes</strong> for security reasons.', '')}
-      
-      ${createSecurityNotice('If you didn\'t request this reset, please ignore this email. Your account remains secure.')}
-    </div>
-    
+    ${createHeader("🔑", "Reset your password", "We received a request to reset your password")}
+    ${createBody(`
+      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
+      ${paragraph("Click the button below to choose a new password. This link expires in <strong>1 hour</strong>.")}
+      ${createButton(resetURL, "Reset Password")}
+      ${createAlert("If the button does not work, copy and paste this link into your browser:")}
+      <p style="margin:0 0 20px;color:${BRAND.link};font-size:13px;line-height:1.5;font-family:${MONO};word-break:break-all;">${resetURL}</p>
+      ${createNotice("If you didn't request a password reset, you can safely ignore this email.")}
+    `)}
     ${createFooter()}
   `;
-  
-  return createEmailWrapper(content);
+
+  return createEmailWrapper("Reset your password", content);
 };
 
 export const PASSWORD_RESET_SUCCESSTemplate = (name, message) => {
   const content = `
-    ${createHeader('?', 'Password Reset Successful', 'Your password has been reset successfully')}
-    
-    <div style="${STYLES.content}">
-      <p style="${STYLES.paragraph}">Hello <strong style="color: #2d3748;">${name}</strong>,</p>
-      
-      <p style="${STYLES.paragraph}">We are pleased to inform you that your password has been successfully reset.</p>
-      
-      <p>${message}</p>
-      
-      ${createFooter()}
-    </div>
+    ${createHeader("✅", "Password reset successful", "Your password has been updated")}
+    ${createBody(`
+      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
+      ${paragraph("Your password has been reset successfully. You can now log in with your new password.")}
+      ${message ? paragraph(message) : ""}
+      ${createButton("http://localhost:3000/login", "Log In")}
+      ${createNotice("If you didn't make this change, contact support immediately.")}
+    `)}
+    ${createFooter()}
   `;
-  
-  return createEmailWrapper(content);
-}
+
+  return createEmailWrapper("Password reset successful", content);
+};
