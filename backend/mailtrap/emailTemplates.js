@@ -1,95 +1,70 @@
 // Email-client-safe templates: table layout + inline styles only.
 // Avoid flexbox, grid, 100vh and gradients (Gmail/Outlook strip them).
+//
+// Written to read like a normal person typing an email, not a polished
+// marketing blast: plain words, a simple signature, no emoji, no hero banner.
 const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-const MONO = "'Courier New', Courier, monospace";
+const MONO = "Consolas, 'Courier New', Courier, monospace";
 
-const BRAND = {
-  name: "Liddo Notes",
-  primary: "#059669",
-  dark: "#0f172a",
-  text: "#334155",
-  muted: "#64748b",
-  border: "#e2e8f0",
-  bg: "#f1f5f9",
-  panel: "#f8fafc",
-  link: "#047857",
+const COLORS = {
+  heading: "#111827",
+  text: "#374151",
+  muted: "#6b7280",
+  faint: "#9ca3af",
+  border: "#e5e7eb",
+  panel: "#f3f4f6",
+  accent: "#059669",
+  bg: "#f4f4f5",
 };
 
 const paragraph = (html) =>
-  `<p style="margin:0 0 18px;color:${BRAND.text};font-size:16px;line-height:1.6;font-family:${FONT};">${html}</p>`;
+  `<p style="margin:0 0 16px;color:${COLORS.text};font-size:15px;line-height:1.65;font-family:${FONT};">${html}</p>`;
 
-const createHeader = (emoji, title, subtitle) => `
+const wordmark = `
   <tr>
-    <td bgcolor="${BRAND.primary}" style="background-color:${BRAND.primary};padding:36px 32px;text-align:center;">
-      <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
-        <tr>
-          <td width="64" height="64" align="center" valign="middle" bgcolor="#ffffff" style="width:64px;height:64px;border-radius:50%;font-size:28px;line-height:64px;text-align:center;">${emoji}</td>
-        </tr>
-      </table>
-      <h1 style="margin:16px 0 0;color:#ffffff;font-size:24px;font-weight:700;font-family:${FONT};">${title}</h1>
-      <p style="margin:8px 0 0;color:#d1fae5;font-size:15px;font-family:${FONT};">${subtitle}</p>
+    <td style="padding:32px 40px 0;font-family:${FONT};font-size:15px;font-weight:700;color:${COLORS.heading};">
+      Liddo Notes
     </td>
   </tr>
 `;
 
-const createBody = (inner) => `
+const body = (inner) => `
   <tr>
-    <td style="padding:32px;font-family:${FONT};">
+    <td style="padding:20px 40px 4px;font-family:${FONT};">
       ${inner}
     </td>
   </tr>
 `;
 
-const createCodeBlock = (code) => `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;">
-    <tr>
-      <td align="center" style="background-color:${BRAND.panel};border:2px dashed ${BRAND.border};border-radius:12px;padding:24px;">
-        <p style="margin:0 0 12px;color:${BRAND.muted};font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-family:${FONT};">Verification Code</p>
-        <div style="display:inline-block;background-color:#ffffff;border-radius:10px;padding:16px 20px;font-family:${MONO};font-size:32px;font-weight:700;letter-spacing:8px;color:${BRAND.dark};">${code}</div>
-      </td>
-    </tr>
-  </table>
-`;
-
-const createButton = (href, label) => `
-  <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:8px auto 24px;">
-    <tr>
-      <td align="center" bgcolor="${BRAND.primary}" style="background-color:${BRAND.primary};border-radius:24px;">
-        <a href="${href}" style="display:inline-block;padding:14px 32px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;font-family:${FONT};">${label}</a>
-      </td>
-    </tr>
-  </table>
-`;
-
-const createAlert = (message) => `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">
-    <tr>
-      <td style="background-color:#fffbeb;border-left:4px solid #f59e0b;border-radius:8px;padding:14px 16px;">
-        <p style="margin:0;color:#92400e;font-size:14px;line-height:1.5;font-family:${FONT};">${message}</p>
-      </td>
-    </tr>
-  </table>
-`;
-
-const createNotice = (message) => `
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;">
-    <tr>
-      <td style="background-color:${BRAND.panel};border-radius:10px;padding:16px;">
-        <p style="margin:0;color:${BRAND.muted};font-size:14px;line-height:1.5;font-family:${FONT};"><strong style="color:${BRAND.text};">Security tip:</strong> ${message}</p>
-      </td>
-    </tr>
-  </table>
-`;
-
-const createFooter = () => `
+const signOff = (note) => `
   <tr>
-    <td style="background-color:${BRAND.panel};border-top:1px solid ${BRAND.border};padding:28px 32px;text-align:center;font-family:${FONT};">
-      <p style="margin:0 0 6px;color:${BRAND.muted};font-size:14px;">Best regards,</p>
-      <p style="margin:0 0 18px;color:${BRAND.dark};font-size:15px;font-weight:600;">The ${BRAND.name} Team</p>
-      <p style="margin:0;color:#94a3b8;font-size:12px;">&copy; 2026 ${BRAND.name}. All rights reserved.</p>
+    <td style="padding:4px 40px 32px;font-family:${FONT};">
+      <p style="margin:0 0 2px;color:${COLORS.heading};font-size:15px;line-height:1.6;">Talk soon,</p>
+      <p style="margin:0 0 20px;color:${COLORS.heading};font-size:15px;line-height:1.6;">The Liddo Notes team</p>
+      <p style="margin:0;padding-top:16px;border-top:1px solid ${COLORS.border};color:${COLORS.faint};font-size:12px;line-height:1.6;">${note}</p>
     </td>
   </tr>
+`;
+
+const codeBlock = (code) => `
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:2px 0 20px;">
+    <tr>
+      <td bgcolor="${COLORS.panel}" style="background-color:${COLORS.panel};border:1px solid ${COLORS.border};border-radius:6px;padding:16px 24px;">
+        <span style="font-family:${MONO};font-size:30px;font-weight:700;letter-spacing:6px;color:${COLORS.heading};">${code}</span>
+      </td>
+    </tr>
+  </table>
+`;
+
+const button = (href, label) => `
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:2px 0 22px;">
+    <tr>
+      <td bgcolor="${COLORS.accent}" style="background-color:${COLORS.accent};border-radius:6px;">
+        <a href="${href}" style="display:inline-block;padding:12px 22px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;font-family:${FONT};">${label}</a>
+      </td>
+    </tr>
+  </table>
 `;
 
 const createEmailWrapper = (title, content) => `
@@ -101,11 +76,11 @@ const createEmailWrapper = (title, content) => `
     <meta name="color-scheme" content="light">
     <title>${title}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:${BRAND.bg};">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${BRAND.bg};padding:28px 12px;">
+  <body style="margin:0;padding:0;background-color:${COLORS.bg};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${COLORS.bg};">
       <tr>
-        <td align="center">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;">
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid ${COLORS.border};border-radius:6px;">
             ${content}
           </table>
         </td>
@@ -117,15 +92,14 @@ const createEmailWrapper = (title, content) => `
 
 export const verificationEmailTemplate = (name, code) => {
   const content = `
-    ${createHeader("🔐", "Verify your email", "Just one more step to get started")}
-    ${createBody(`
-      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
-      ${paragraph("Thanks for signing up! Enter the verification code below to confirm your email address:")}
-      ${createCodeBlock(code)}
-      ${createAlert("This code will expire in <strong>10 minutes</strong> for security reasons.")}
-      ${createNotice("If you didn't request this verification, you can safely ignore this email.")}
+    ${wordmark}
+    ${body(`
+      ${paragraph(`Hi ${name},`)}
+      ${paragraph("Thanks for signing up for Liddo Notes. Pop this code into the app to confirm your email address:")}
+      ${codeBlock(code)}
+      ${paragraph("The code expires in 10 minutes. If you didn't sign up, you can ignore this message.")}
     `)}
-    ${createFooter()}
+    ${signOff("You got this email because someone used this address to sign up for Liddo Notes.")}
   `;
 
   return createEmailWrapper("Verify your email", content);
@@ -133,29 +107,29 @@ export const verificationEmailTemplate = (name, code) => {
 
 export const welcomeEmailTemplate = (name) => {
   const content = `
-    ${createHeader("🎉", `Welcome, ${name}!`, "Your account has been verified")}
-    ${createBody(`
-      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
-      ${paragraph(`Your email is verified and your ${BRAND.name} account is ready to use. We're glad to have you on board!`)}
-      ${createButton("http://localhost:3000/login", "Get Started")}
-      ${createNotice("You can log in anytime with your email and password.")}
+    ${wordmark}
+    ${body(`
+      ${paragraph(`Hi ${name},`)}
+      ${paragraph("You're all set. Your email is confirmed and your Liddo Notes account is ready to go.")}
+      ${button("http://localhost:3000/login", "Open Liddo Notes")}
+      ${paragraph("Jump in and start your first note whenever you like. If anything feels off or you get stuck, just reply to this email and we'll help out.")}
     `)}
-    ${createFooter()}
+    ${signOff("You got this email because you created a Liddo Notes account with this address.")}
   `;
 
-  return createEmailWrapper(`Welcome, ${name}!`, content);
+  return createEmailWrapper(`Welcome, ${name}`, content);
 };
 
 export const passwordResetEmailTemplate = (name, resetURL) => {
   const content = `
-    ${createHeader("🔑", "Reset your password", "We received a request to reset your password")}
-    ${createBody(`
-      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
-      ${paragraph("Click the button below to choose a new password. This link expires in <strong>1 hour</strong>.")}
-      ${createButton(resetURL, "Reset Password")}
-      ${createNotice("If you didn't request a password reset, you can safely ignore this email.")}
+    ${wordmark}
+    ${body(`
+      ${paragraph(`Hi ${name},`)}
+      ${paragraph("Someone asked to reset the password on your Liddo Notes account. If that was you, pick a new one here:")}
+      ${button(resetURL, "Choose a new password")}
+      ${paragraph("The link works for the next hour. If you didn't ask for this, nothing to worry about — your password stays the same.")}
     `)}
-    ${createFooter()}
+    ${signOff("You got this email because a password reset was requested for your Liddo Notes account.")}
   `;
 
   return createEmailWrapper("Reset your password", content);
@@ -163,16 +137,16 @@ export const passwordResetEmailTemplate = (name, resetURL) => {
 
 export const PASSWORD_RESET_SUCCESSTemplate = (name, message) => {
   const content = `
-    ${createHeader("✅", "Password reset successful", "Your password has been updated")}
-    ${createBody(`
-      ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
-      ${paragraph("Your password has been reset successfully. You can now log in with your new password.")}
+    ${wordmark}
+    ${body(`
+      ${paragraph(`Hi ${name},`)}
+      ${paragraph("Your password has been changed, and you can log in with the new one now.")}
       ${message ? paragraph(message) : ""}
-      ${createButton("http://localhost:3000/login", "Log In")}
-      ${createNotice("If you didn't make this change, contact support immediately.")}
+      ${button("http://localhost:3000/login", "Log in")}
+      ${paragraph("If this wasn't you, reply to this email straight away so we can help you lock things down.")}
     `)}
-    ${createFooter()}
+    ${signOff("You got this email because the password on your Liddo Notes account was changed.")}
   `;
 
-  return createEmailWrapper("Password reset successful", content);
+  return createEmailWrapper("Password changed", content);
 };
