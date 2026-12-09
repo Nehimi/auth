@@ -7,6 +7,9 @@ const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const MONO = "Consolas, 'Courier New', Courier, monospace";
 
+// Frontend URL, so email buttons point at the app and not the API server.
+const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
+
 const COLORS = {
   heading: "#111827",
   text: "#374151",
@@ -111,7 +114,7 @@ export const welcomeEmailTemplate = (name) => {
     ${body(`
       ${paragraph(`Hi ${name},`)}
       ${paragraph("You're all set. Your email is confirmed and your Liddo Notes account is ready to go.")}
-      ${button("http://localhost:3000/login", "Open Liddo Notes")}
+      ${button(`${CLIENT_URL}/login`, "Open Liddo Notes")}
       ${paragraph("Jump in and start your first note whenever you like. If anything feels off or you get stuck, just reply to this email and we'll help out.")}
     `)}
     ${signOff("You got this email because you created a Liddo Notes account with this address.")}
@@ -142,7 +145,7 @@ export const PASSWORD_RESET_SUCCESSTemplate = (name, message) => {
       ${paragraph(`Hi ${name},`)}
       ${paragraph("Your password has been changed, and you can log in with the new one now.")}
       ${message ? paragraph(message) : ""}
-      ${button("http://localhost:3000/login", "Log in")}
+      ${button(`${CLIENT_URL}/login`, "Log in")}
       ${paragraph("If this wasn't you, reply to this email straight away so we can help you lock things down.")}
     `)}
     ${signOff("You got this email because the password on your Liddo Notes account was changed.")}

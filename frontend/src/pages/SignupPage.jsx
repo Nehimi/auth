@@ -7,10 +7,8 @@ const SignupPage = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [isVerifying, setIsVerifying] = useState(false)
 
   const navigate = useNavigate()
 
@@ -26,63 +24,12 @@ const SignupPage = () => {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || 'Something went wrong')
-      setIsVerifying(true)
+      navigate('/verify-email', { state: { email } })
     } catch (err) {
       setError(err.message)
     } finally {
       setIsLoading(false)
     }
-  }
-
-  const handleVerify = async (e) => {
-    e.preventDefault()
-    setError('')
-    setIsLoading(true)
-    try {
-      const res = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Invalid verification code')
-      navigate('/')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  if (isVerifying) {
-    return (
-      <AuthCard
-        title='Check your email'
-        subtitle={
-          <>
-            We sent a 6-digit code to <span className='font-medium text-slate-700'>{email}</span>.
-          </>
-        }
-      >
-        {error && <Alert>{error}</Alert>}
-        <form onSubmit={handleVerify}>
-          <Field
-            label='Verification code'
-            id='code'
-            inputMode='numeric'
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder='123456'
-            className='text-center tracking-[0.4em]'
-            required
-          />
-          <PrimaryButton loading={isLoading} loadingText='Verifying...'>
-            Verify email
-          </PrimaryButton>
-        </form>
-      </AuthCard>
-    )
   }
 
   return (

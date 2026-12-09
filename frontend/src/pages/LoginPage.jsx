@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthCard, Field, PasswordField, PrimaryButton, Alert, TextLink } from '../components/authUi'
+import { useAuth } from '../context/auth-context'
 
 const LoginPage = () => {
   const [email, setEmail] = useState('')
@@ -10,6 +11,9 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false)
 
   const navigate = useNavigate()
+  const { setUser } = useAuth()
+
+  const needsVerify = error.toLowerCase().includes('verify')
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -23,6 +27,7 @@ const LoginPage = () => {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || 'Login failed')
+      setUser(data.user)
       navigate('/')
     } catch (err) {
       setError(err.message)
@@ -34,6 +39,14 @@ const LoginPage = () => {
   return (
     <AuthCard title='Welcome back' subtitle='Log in to your Liddo Notes account.'>
       {error && <Alert>{error}</Alert>}
+      {needsVerify && (
+        <p className='mb-4 text-sm text-slate-500'>
+          Need a new code?{' '}
+          <TextLink to='/verify-email' state={{ email }}>
+            Verify your email
+          </TextLink>
+        </p>
+      )}
       <form onSubmit={handleLogin}>
         <Field
           label='Email'

@@ -28,20 +28,17 @@ export const signup = async (req, res) => {
             email,
             password: hashedPassword,
             verificationToken: verificationCode,
-            verificationTokenExpire: Date.now() + 60 * 24 * 1000 // 24 hours
+            verificationTokenExpire: Date.now() + 10 * 60 * 1000 // 10 minutes
         })
         await user.save();
         console.log(user);
-        
-        //jwt token generation and setting cookies
-        const token = generateTokenAndSetCookies(res, user._id);
 
+        // No session yet — the account isn't usable until the email is verified.
         await sendVerificationEmail(user.email, verificationCode, user.name);
-        
+
         return res.status(201).json({
             success: true,
-            message: "user created successfully",
-            token,
+            message: "user created successfully. please verify your email to continue",
             user: {
                 ...user._doc,
                 password: undefined,
@@ -97,6 +94,39 @@ export const verifyEmail = async (req, res) => {
         });
     }
 }
+export const resendVerificationCode = async (req, res) => {
+    const { email } = req.body;
+    try {
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "please provide your email"
+            });
+        }
+        const user = await User.findOne({ email });
+
+        // Respond the same way whether or not the account exists / needs verifying,
+        // so this endpoint can't be used to probe which emails are registered.
+        if (user && !user.isVerified) {
+            const verificationCode = generateVerificationCode();
+            user.verificationToken = verificationCode;
+            user.verificationTokenExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+            await user.save();
+            await sendVerificationEmail(user.email, verificationCode, user.name);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "If that email needs verifying, a new code is on its way. It expires in 10 minutes."
+        });
+    }
+    catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: err.message
+        });
+    }
+}
 export const login = async (req, res) => {
     const { email, password } = req.body;
     try {
@@ -112,6 +142,12 @@ export const login = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "invalid password"
+            });
+        }
+        if (!user.isVerified) {
+            return res.status(400).json({
+                success: false,
+                message: "please verify your email before logging in"
             });
         }
         const token = generateTokenAndSetCookies(res, user._id);
@@ -196,8 +232,8 @@ export const resetPassword = async (req,res)=>{
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
         await user.save();
-        //Send password reset email
-        await sendPasswordResetEmail(user.email, user.name, `${process.env.CLIENT_URL}/login`);
+        //Send password changed confirmation email
+        await sendSuccessEmail(user.email, user.name);
         return res.status(200).json({
             success: true,
             message: "password reset successfully"

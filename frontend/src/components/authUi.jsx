@@ -90,8 +90,8 @@ export const Alert = ({ variant = 'error', children }) => {
   return <div className={`mb-4 rounded-lg border px-3 py-2 text-sm ${styles}`}>{children}</div>
 }
 
-export const TextLink = ({ to, children }) => (
-  <Link to={to} className='font-medium text-emerald-600 hover:text-emerald-500 hover:underline'>
+export const TextLink = ({ to, children, state }) => (
+  <Link to={to} state={state} className='font-medium text-emerald-600 hover:text-emerald-500 hover:underline'>
     {children}
   </Link>
 )

@@ -37,7 +37,7 @@ MONGODB_URI=mongodb://localhost:27017/auth
 JWT_SECRET=your_jwt_secret_here
 MAILTRAP_TOKEN=your_mailtrap_token
 MAILTRAP_ENDPOINT=your_mailtrap_endpoint
-CLIENT_URL=http://localhost:3000
+CLIENT_URL=http://localhost:5173
 ```
 
 ## API Endpoints
