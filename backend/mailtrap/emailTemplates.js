@@ -153,8 +153,6 @@ export const passwordResetEmailTemplate = (name, resetURL) => {
       ${paragraph(`Hi <strong style="color:${BRAND.dark};">${name}</strong>,`)}
       ${paragraph("Click the button below to choose a new password. This link expires in <strong>1 hour</strong>.")}
       ${createButton(resetURL, "Reset Password")}
-      ${createAlert("If the button does not work, copy and paste this link into your browser:")}
-      <p style="margin:0 0 20px;color:${BRAND.link};font-size:13px;line-height:1.5;font-family:${MONO};word-break:break-all;">${resetURL}</p>
       ${createNotice("If you didn't request a password reset, you can safely ignore this email.")}
     `)}
     ${createFooter()}
