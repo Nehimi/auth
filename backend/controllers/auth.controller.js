@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { sendVerificationEmail, sendWelcomeEmail,sendPasswordResetEmail ,sendSuccessEmail} from '../mailtrap/emails.js';
 import User from '../models/user.model.js';
 import bcrypt from 'bcrypt';
+import { OAuth2Client } from 'google-auth-library';
 
 export const signup = async (req, res) => {
     const { name, email, password } = req.body;
@@ -163,6 +164,78 @@ export const login = async (req, res) => {
             message: "user login failed"
         });
         console.log("error in login,err:", err);
+    }
+}
+export const googleAuth = async (req, res) => {
+    const { credential } = req.body;
+    if (!credential) {
+        return res.status(400).json({
+            success: false,
+            message: "missing Google credential"
+        });
+    }
+    if (!process.env.GOOGLE_CLIENT_ID) {
+        return res.status(500).json({
+            success: false,
+            message: "Google sign-in is not configured on the server"
+        });
+    }
+    try {
+        const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+        const ticket = await client.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+        const { sub, email, name, email_verified: emailVerified } = ticket.getPayload();
+
+        if (!email || !emailVerified) {
+            return res.status(400).json({
+                success: false,
+                message: "your Google email is not verified"
+            });
+        }
+
+        let user = await User.findOne({ email });
+        if (!user) {
+            // Google already verified this email, so the account starts verified.
+            // The stored password is random and never shown; this user signs in with Google.
+            const randomPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+            user = new User({
+                name: name || email.split("@")[0],
+                email,
+                password: randomPassword,
+                isVerified: true,
+                googleId: sub
+            });
+        } else {
+            user.googleId = sub;
+            user.isVerified = true;
+        }
+
+        const token = generateTokenAndSetCookies(res, user._id);
+        user.lastLogin = new Date();
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "logged in with Google",
+            token,
+            user: {
+                ...user._doc,
+                password: undefined,
+                id: user._id,
+                email: user.email,
+                name: user.name,
+                isVerified: user.isVerified,
+                lastLogin: user.lastLogin.toLocaleString()
+            }
+        });
+    }
+    catch (err) {
+        return res.status(401).json({
+            success: false,
+            message: "Google sign-in failed"
+        });
     }
 }
 export const logout = async (req, res) => {

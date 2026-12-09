@@ -3,6 +3,7 @@ import {
     signup,
      login,
       logout,
+      googleAuth,
       verifyEmail,
       resendVerificationCode,
       forgetPassword,
@@ -15,6 +16,7 @@ const router = express.Router();
 
 router.post("/signup",signupRules,signup);
 router.post("/login",loginLimiter,loginRules,login);
+router.post("/google",googleAuth);
 router.post("/logout",logout);
 router.post("/verify-email",codeLimiter,codeRules,verifyEmail);
 router.post("/resend-code",codeLimiter,emailRules,resendVerificationCode);

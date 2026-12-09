@@ -13,9 +13,9 @@ export const AuthCard = ({ title, subtitle, children }) => (
   >
     <div className='mb-6 flex items-center justify-center gap-2'>
       <span className='flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white'>
-        L
+        F
       </span>
-      <span className='text-lg font-semibold text-slate-900'>Liddo Notes</span>
+      <span className='text-lg font-semibold text-slate-900'>Free Auth</span>
     </div>
 
     <div className='rounded-xl border border-slate-200 bg-white p-8 shadow-sm'>
@@ -80,6 +80,14 @@ export const PrimaryButton = ({ loading, loadingText = 'Please wait...', childre
   >
     {loading ? loadingText : children}
   </motion.button>
+)
+
+export const Divider = ({ children = 'or' }) => (
+  <div className='my-5 flex items-center gap-3'>
+    <span className='h-px flex-1 bg-slate-200' />
+    <span className='text-xs uppercase tracking-wide text-slate-400'>{children}</span>
+    <span className='h-px flex-1 bg-slate-200' />
+  </div>
 )
 
 export const Alert = ({ variant = 'error', children }) => {

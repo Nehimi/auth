@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AuthCard, Field, PasswordField, PrimaryButton, Alert, TextLink } from '../components/authUi'
+import { AuthCard, Field, PasswordField, PrimaryButton, Divider, Alert, TextLink } from '../components/authUi'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useAuth } from '../context/auth-context'
 
 const LoginPage = () => {
@@ -37,7 +38,7 @@ const LoginPage = () => {
   }
 
   return (
-    <AuthCard title='Welcome back' subtitle='Log in to your Liddo Notes account.'>
+    <AuthCard title='Welcome back' subtitle='Log in to your Free Auth account.'>
       {error && <Alert>{error}</Alert>}
       {needsVerify && (
         <p className='mb-4 text-sm text-slate-500'>
@@ -72,12 +73,17 @@ const LoginPage = () => {
           Log in
         </PrimaryButton>
       </form>
-      <div className='mt-6 flex flex-col items-center gap-2 text-sm text-slate-500'>
+
+      <div className='mt-6 flex justify-center text-sm text-slate-500'>
         <TextLink to='/forgot-password'>Forgot password?</TextLink>
-        <p>
-          Don&apos;t have an account? <TextLink to='/signup'>Sign up</TextLink>
-        </p>
       </div>
+
+      <Divider />
+      <GoogleSignInButton />
+
+      <p className='mt-3 text-center text-sm text-slate-500'>
+        New to Free Auth? <TextLink to='/signup'>Sign up</TextLink>
+      </p>
     </AuthCard>
   )
 }

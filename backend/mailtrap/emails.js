@@ -25,7 +25,7 @@ export const sendWelcomeEmail = async (email, name) => {
         const response = await transporter.sendMail({
             from,
             to: email,
-            subject: "Welcome to Liddo notes",
+            subject: "Welcome to Free Auth",
             html: welcomeEmailTemplate(name)
         });
         console.log("Welcome email sent successfully", response.messageId);

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AuthCard, Field, PasswordField, PrimaryButton, Alert, TextLink } from '../components/authUi'
+import { AuthCard, Field, PasswordField, PrimaryButton, Divider, Alert, TextLink } from '../components/authUi'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 
 const SignupPage = () => {
   const [name, setName] = useState('')
@@ -69,6 +70,8 @@ const SignupPage = () => {
           Create account
         </PrimaryButton>
       </form>
+      <Divider />
+      <GoogleSignInButton text='signup_with' />
       <p className='mt-6 text-center text-sm text-slate-500'>
         Already have an account? <TextLink to='/login'>Log in</TextLink>
       </p>

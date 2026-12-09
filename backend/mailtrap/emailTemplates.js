@@ -27,7 +27,7 @@ const paragraph = (html) =>
 const wordmark = `
   <tr>
     <td style="padding:32px 40px 0;font-family:${FONT};font-size:15px;font-weight:700;color:${COLORS.heading};">
-      Liddo Notes
+      Free Auth
     </td>
   </tr>
 `;
@@ -44,7 +44,7 @@ const signOff = (note) => `
   <tr>
     <td style="padding:4px 40px 32px;font-family:${FONT};">
       <p style="margin:0 0 2px;color:${COLORS.heading};font-size:15px;line-height:1.6;">Talk soon,</p>
-      <p style="margin:0 0 20px;color:${COLORS.heading};font-size:15px;line-height:1.6;">The Liddo Notes team</p>
+      <p style="margin:0 0 20px;color:${COLORS.heading};font-size:15px;line-height:1.6;">The Free Auth team</p>
       <p style="margin:0;padding-top:16px;border-top:1px solid ${COLORS.border};color:${COLORS.faint};font-size:12px;line-height:1.6;">${note}</p>
     </td>
   </tr>
@@ -98,11 +98,11 @@ export const verificationEmailTemplate = (name, code) => {
     ${wordmark}
     ${body(`
       ${paragraph(`Hi ${name},`)}
-      ${paragraph("Thanks for signing up for Liddo Notes. Pop this code into the app to confirm your email address:")}
+      ${paragraph("Thanks for signing up for Free Auth. Pop this code into the app to confirm your email address:")}
       ${codeBlock(code)}
       ${paragraph("The code expires in 10 minutes. If you didn't sign up, you can ignore this message.")}
     `)}
-    ${signOff("You got this email because someone used this address to sign up for Liddo Notes.")}
+    ${signOff("You got this email because someone used this address to sign up for Free Auth.")}
   `;
 
   return createEmailWrapper("Verify your email", content);
@@ -113,11 +113,11 @@ export const welcomeEmailTemplate = (name) => {
     ${wordmark}
     ${body(`
       ${paragraph(`Hi ${name},`)}
-      ${paragraph("You're all set. Your email is confirmed and your Liddo Notes account is ready to go.")}
-      ${button(`${CLIENT_URL}/login`, "Open Liddo Notes")}
+      ${paragraph("You're all set. Your email is confirmed and your Free Auth account is ready to go.")}
+      ${button(`${CLIENT_URL}/login`, "Open Free Auth")}
       ${paragraph("Jump in and start your first note whenever you like. If anything feels off or you get stuck, just reply to this email and we'll help out.")}
     `)}
-    ${signOff("You got this email because you created a Liddo Notes account with this address.")}
+    ${signOff("You got this email because you created a Free Auth account with this address.")}
   `;
 
   return createEmailWrapper(`Welcome, ${name}`, content);
@@ -128,11 +128,11 @@ export const passwordResetEmailTemplate = (name, resetURL) => {
     ${wordmark}
     ${body(`
       ${paragraph(`Hi ${name},`)}
-      ${paragraph("Someone asked to reset the password on your Liddo Notes account. If that was you, pick a new one here:")}
+      ${paragraph("Someone asked to reset the password on your Free Auth account. If that was you, pick a new one here:")}
       ${button(resetURL, "Choose a new password")}
       ${paragraph("The link works for the next hour. If you didn't ask for this, nothing to worry about — your password stays the same.")}
     `)}
-    ${signOff("You got this email because a password reset was requested for your Liddo Notes account.")}
+    ${signOff("You got this email because a password reset was requested for your Free Auth account.")}
   `;
 
   return createEmailWrapper("Reset your password", content);
@@ -148,7 +148,7 @@ export const PASSWORD_RESET_SUCCESSTemplate = (name, message) => {
       ${button(`${CLIENT_URL}/login`, "Log in")}
       ${paragraph("If this wasn't you, reply to this email straight away so we can help you lock things down.")}
     `)}
-    ${signOff("You got this email because the password on your Liddo Notes account was changed.")}
+    ${signOff("You got this email because the password on your Free Auth account was changed.")}
   `;
 
   return createEmailWrapper("Password changed", content);
