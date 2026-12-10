@@ -21,10 +21,11 @@ export const verifyToken = (req, res, next) => {
         next();
         
     } catch (error) {
-        console.log("Error in verification token", token);
-        return res.status(500).json({
+        // jwt.verify throws for malformed or expired tokens — that's a client
+        // problem, not a server one.
+        return res.status(401).json({
             success: false,
-            message: "Server error"
+            message: "Unauthorized - invalid or expired token"
         });
     }
 }
