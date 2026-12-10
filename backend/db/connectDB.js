@@ -3,17 +3,27 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const uri = process.env.MONGODB_URI;;
+const uri = process.env.MONGODB_URI;
+
+// Cached so a reused serverless instance doesn't reconnect on every request.
+let connectionPromise = null;
 
 export const connectDB = async () => {
-    try {
-        console.log("Connecting to MongoDB...");
-        await mongoose.connect(uri);
-        console.log("MongoDB connected successfully");
-    }
-    catch (err) {
-        console.log("Error connecting to MongoDB", err);
-        process.exit(1); // Exit the process
-    }
-}
+    if (mongoose.connection.readyState === 1) return mongoose.connection;
 
+    if (!connectionPromise) {
+        console.log("Connecting to MongoDB...");
+        connectionPromise = mongoose.connect(uri)
+            .then(() => {
+                console.log("MongoDB connected successfully");
+            })
+            .catch((err) => {
+                // Clear the cache so the next request can retry.
+                connectionPromise = null;
+                throw err;
+            });
+    }
+
+    await connectionPromise;
+    return mongoose.connection;
+}
