@@ -70,7 +70,7 @@ Free Auth is a full-stack authentication starter with a React/Vite frontend and 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/Node-Auth.git
+git clone https://github.com/Nehimi/auth.git
 cd Node-Auth
 ```
 
