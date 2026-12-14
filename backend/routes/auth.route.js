@@ -10,11 +10,11 @@ import {
       resetPassword,
       checkAuth} from "../controllers/auth.controller.js";
 import { verifyToken} from "../middleware/verifyToken.js";
-import { loginLimiter, forgotPasswordLimiter, codeLimiter } from "../middleware/rateLimit.js";
+import { loginLimiter, forgotPasswordLimiter, codeLimiter, signupLimiter } from "../middleware/rateLimit.js";
 import { signupRules, loginRules, emailRules, codeRules, resetPasswordRules } from "../middleware/validators.js";
 const router = express.Router();
 
-router.post("/signup",signupRules,signup);
+router.post("/signup",signupLimiter,signupRules,signup);
 router.post("/login",loginLimiter,loginRules,login);
 router.post("/google",googleAuth);
 router.post("/logout",logout);

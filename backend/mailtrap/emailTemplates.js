@@ -7,6 +7,16 @@ const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const MONO = "Consolas, 'Courier New', Courier, monospace";
 
+// User-supplied values (the name) must not inject markup into the email body,
+// or an attacker could send phishing HTML from our own domain.
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 // Frontend URL, so email buttons point at the app and not the API server.
 const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
 
@@ -94,10 +104,11 @@ const createEmailWrapper = (title, content) => `
 `;
 
 export const verificationEmailTemplate = (name, code) => {
+  const safeName = escapeHtml(name);
   const content = `
     ${wordmark}
     ${body(`
-      ${paragraph(`Hi ${name},`)}
+      ${paragraph(`Hi ${safeName},`)}
       ${paragraph("Thanks for signing up for Free Auth. Pop this code into the app to confirm your email address:")}
       ${codeBlock(code)}
       ${paragraph("The code expires in 10 minutes. If you didn't sign up, you can ignore this message.")}
@@ -109,10 +120,11 @@ export const verificationEmailTemplate = (name, code) => {
 };
 
 export const welcomeEmailTemplate = (name) => {
+  const safeName = escapeHtml(name);
   const content = `
     ${wordmark}
     ${body(`
-      ${paragraph(`Hi ${name},`)}
+      ${paragraph(`Hi ${safeName},`)}
       ${paragraph("You're all set. Your email is confirmed and your Free Auth account is ready to go.")}
       ${button(`${CLIENT_URL}/login`, "Open Free Auth")}
       ${paragraph("Jump in and start your first note whenever you like. If anything feels off or you get stuck, just reply to this email and we'll help out.")}
@@ -120,14 +132,15 @@ export const welcomeEmailTemplate = (name) => {
     ${signOff("You got this email because you created a Free Auth account with this address.")}
   `;
 
-  return createEmailWrapper(`Welcome, ${name}`, content);
+  return createEmailWrapper(`Welcome, ${safeName}`, content);
 };
 
 export const passwordResetEmailTemplate = (name, resetURL) => {
+  const safeName = escapeHtml(name);
   const content = `
     ${wordmark}
     ${body(`
-      ${paragraph(`Hi ${name},`)}
+      ${paragraph(`Hi ${safeName},`)}
       ${paragraph("Someone asked to reset the password on your Free Auth account. If that was you, pick a new one here:")}
       ${button(resetURL, "Choose a new password")}
       ${paragraph("The link works for the next hour. If you didn't ask for this, nothing to worry about — your password stays the same.")}
@@ -139,10 +152,11 @@ export const passwordResetEmailTemplate = (name, resetURL) => {
 };
 
 export const PASSWORD_RESET_SUCCESSTemplate = (name, message) => {
+  const safeName = escapeHtml(name);
   const content = `
     ${wordmark}
     ${body(`
-      ${paragraph(`Hi ${name},`)}
+      ${paragraph(`Hi ${safeName},`)}
       ${paragraph("Your password has been changed, and you can log in with the new one now.")}
       ${message ? paragraph(message) : ""}
       ${button(`${CLIENT_URL}/login`, "Log in")}

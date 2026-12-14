@@ -26,6 +26,14 @@ export const loginLimiter = limiter({
     message: "too many login attempts, please try again in 15 minutes"
 });
 
+// Caps account creation from one IP. Signup is unauthenticated and sends an
+// email, so without this it can be abused to spam inboxes and create junk.
+export const signupLimiter = limiter({
+    windowMs: 60 * 60 * 1000,
+    limit: 20,
+    message: "too many accounts created from this IP, please try again later"
+});
+
 // Caps how often a password-reset email can be requested from one IP.
 export const forgotPasswordLimiter = limiter({
     windowMs: 60 * 60 * 1000,

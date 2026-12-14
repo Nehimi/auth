@@ -1,8 +1,10 @@
 import jwt from 'jsonwebtoken';
 
-const generateTokenAndSetCookies = (res, userId) => {
+// Takes the whole user so the token can carry the current tokenVersion,
+// letting the server revoke sessions later (see verifyToken.js).
+const generateTokenAndSetCookies = (res, user) => {
     const token = jwt.sign(
-        { userId },
+        { userId: user._id, tokenVersion: user.tokenVersion ?? 0 },
         process.env.JWT_SECRET,
         { expiresIn: "7d" }
     );

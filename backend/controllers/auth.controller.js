@@ -6,6 +6,26 @@ import User from '../models/user.model.js';
 import bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
 
+// Only these fields ever leave the server. Never spread the raw mongoose doc,
+// it carries password hashes, reset/verification tokens and other internals.
+const publicUser = (user) => ({
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    isVerified: user.isVerified,
+    lastLogin: user.lastLogin
+});
+
+// Log the real error server-side, but hand the client a generic message so
+// DB/driver details never leak.
+const serverError = (res, context, err) => {
+    console.error(`[${context}]`, err);
+    return res.status(500).json({
+        success: false,
+        message: "something went wrong, please try again"
+    });
+};
+
 export const signup = async (req, res) => {
     const { name, email, password } = req.body;
     try {
@@ -13,6 +33,7 @@ export const signup = async (req, res) => {
         const userAlreadyExist = await User.findOne({ email });
         if (userAlreadyExist) {
             return res.status(400).json({
+                success: false,
                 message: "email already exists"
             });
         }
@@ -26,7 +47,6 @@ export const signup = async (req, res) => {
             verificationTokenExpire: Date.now() + 10 * 60 * 1000 // 10 minutes
         })
         await user.save();
-        console.log(user);
 
         // No session yet — the account isn't usable until the email is verified.
         await sendVerificationEmail(user.email, verificationCode, user.name);
@@ -34,21 +54,13 @@ export const signup = async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "user created successfully. please verify your email to continue",
-            user: {
-                ...user._doc,
-                password: undefined,
-                id: user._id,
-                email: user.email,
-            }
-
+            user: publicUser(user)
         });
     }
 
 
     catch (err) {
-        return res.status(500).json({
-            message: err.message
-        });
+        return serverError(res, "signup", err);
     }   
 }
 export const verifyEmail = async (req, res) => {
@@ -74,19 +86,11 @@ export const verifyEmail = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "email verified successfully",
-            user: {
-                ...user._doc,
-                password: undefined,
-                id: user._id,
-                email: user.email,
-                name: user.name
-            }
+            user: publicUser(user)
         });
     }
     catch (err) {
-        return res.status(500).json({
-            message: err.message
-        });
+        return serverError(res, "verifyEmail", err);
     }
 }
 export const resendVerificationCode = async (req, res) => {
@@ -110,25 +114,18 @@ export const resendVerificationCode = async (req, res) => {
         });
     }
     catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: err.message
-        });
+        return serverError(res, "resendVerificationCode", err);
     }
 }
 export const login = async (req, res) => {
     const { email, password } = req.body;
     try {
         const user = await User.findOne({ email });
-        if (!user) {
-            return res.status(400).json({
-                success: false,
-                message: "user not found"
-            });
-        }
-        const ispasswordValid = await bcrypt.compare(password, user.password);
-        if (!ispasswordValid) {
-            // 401 is the only response the login limiter counts (see rateLimit.js).
+
+        // Same generic answer for "no such account" and "wrong password" so
+        // login can't be used to enumerate registered emails. Both are 401,
+        // which is exactly what the login limiter counts.
+        if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({
                 success: false,
                 message: "invalid email or password"
@@ -140,30 +137,17 @@ export const login = async (req, res) => {
                 message: "please verify your email before logging in"
             });
         }
-        const token = generateTokenAndSetCookies(res, user._id);
+        generateTokenAndSetCookies(res, user);
         user.lastLogin = new Date();
         await user.save();
         return res.status(200).json({
             success: true,
             message: "User logged successfully",
-            token,
-            user: {
-                ...user._doc,
-                password: undefined,
-                id: user._id,
-                email: user.email,
-                name: user.name,
-                isVerified: user.isVerified,
-                lastLogin: user.lastLogin.toLocaleString()
-            }
+            user: publicUser(user)
         });
     }
     catch (err) {
-        return res.status(500).json({
-            success: false,
-            message: "user login failed"
-        });
-        console.log("error in login,err:", err);
+        return serverError(res, "login", err);
     }
 }
 export const googleAuth = async (req, res) => {
@@ -212,26 +196,18 @@ export const googleAuth = async (req, res) => {
             user.isVerified = true;
         }
 
-        const token = generateTokenAndSetCookies(res, user._id);
+        generateTokenAndSetCookies(res, user);
         user.lastLogin = new Date();
         await user.save();
 
         return res.status(200).json({
             success: true,
             message: "logged in with Google",
-            token,
-            user: {
-                ...user._doc,
-                password: undefined,
-                id: user._id,
-                email: user.email,
-                name: user.name,
-                isVerified: user.isVerified,
-                lastLogin: user.lastLogin.toLocaleString()
-            }
+            user: publicUser(user)
         });
     }
     catch (err) {
+        console.error("[googleAuth]", err);
         return res.status(401).json({
             success: false,
             message: "Google sign-in failed"
@@ -249,31 +225,25 @@ export const forgetPassword = async (req,res)=>{
     const {email} =req.body;
     try{
  const user = await User.findOne({email});
- if(!user){
-    return res.status(400).json({
-        success: false,
-        message: "user not found"
-    })
+
+ // Always answer the same way, whether or not the account exists, so this
+ // endpoint can't be used to probe which emails are registered.
+ if(user){
+    const resetToken = crypto.randomBytes(20).toString('hex');
+    user.resetPasswordExpire = Date.now() + 1 *60* 60 * 1000;//1 hour expire
+    user.resetPasswordToken = resetToken;  
+    await user.save();
+    //Send password resert email
+    await sendPasswordResetEmail(user.email, user.name, `${process.env.CLIENT_URL}/reset-password/${resetToken}`);
  }
- // Generate password reset code
- const resetToken = crypto.randomBytes(20).toString('hex');
- user.resetPasswordExpire = Date.now() + 1 *60* 60 * 1000;//1 hour expire
-  user.resetPasswordToken = resetToken;  
-  await user.save();
- //Send password resert email
- await sendPasswordResetEmail(user.email, user.name, `${process.env.CLIENT_URL}/reset-password/${resetToken}`);
  return res.status(200).json({
     success: true,
-    message: "password reset email sent successfully"
+    message: "If that email is registered, a password reset link is on its way."
  });
 
     }
 catch(err){
-        return res.status(500).json({
-            success: false,
-            message: err.message
-        });
-        console.log("error in forgetPassword,err:", err);
+        return serverError(res, "forgetPassword", err);
     }
 }
 export const resetPassword = async (req,res)=>{
@@ -293,6 +263,9 @@ export const resetPassword = async (req,res)=>{
         user.password=hashPassword;
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
+        // Revoke every existing session — the old password (and any token
+        // already issued) must no longer work.
+        user.tokenVersion = (user.tokenVersion ?? 0) + 1;
         await user.save();
         //Send password changed confirmation email
         await sendSuccessEmail(user.email, user.name);
@@ -302,16 +275,12 @@ export const resetPassword = async (req,res)=>{
         })
 
     } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-        console.log("error in resetPassword,err:", error);
+        return serverError(res, "resetPassword", error);
     }
 }
 export const checkAuth = async (req,res)=>{
     try {
-        const user = await User.findById(req.userId).select("-password");
+        const user = await User.findById(req.userId);
         if(!user){
             return res.status(400).json({
                 success: false,
@@ -321,15 +290,10 @@ export const checkAuth = async (req,res)=>{
              
             return res.status(200).json({
               success:true,
-              user
+              user: publicUser(user)
             });
        
     } catch (error) {
-        console.log("Error in checkAuth",error)
-          return res.status(500).json({
-             success:false,
-            message:error.message
-        } )
+        return serverError(res, "checkAuth", error);
     }
 }
-

@@ -25,6 +25,12 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: null
     },
+    // Bumped whenever existing sessions must be revoked (e.g. password reset).
+    // Tokens carrying an older value are rejected by verifyToken.
+    tokenVersion: {
+        type: Number,
+        default: 0
+    },
     resetPasswordToken: {
         type: String,
         default: null
